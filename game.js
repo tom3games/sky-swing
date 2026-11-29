@@ -784,7 +784,7 @@ function applyLang() {
   const t = T()
   document.documentElement.lang = lang
   $('#tH').innerHTML = `<span>${t.title[0]}</span><span class="b">${t.title[1]}</span>`
-  $('#tSub').textContent = t.sub; $('#bStart').textContent = t.start; $('#bHow').textContent = t.how; $('#bLang').textContent = t.lang
+  $('#tSub').textContent = t.sub; $('#bStart').textContent = t.start; $('#bHow').setAttribute('aria-label', t.how); $('#bLang').textContent = t.lang
   $('#loadTxt').textContent = t.loading; $('#bAgain').textContent = t.again; $('#bPost').setAttribute('aria-label', t.post)
   $('#howH').textContent = t.howH; $('#howBody').innerHTML = t.howList.map(s => `<li>${s}</li>`).join(''); $('#howClose').textContent = t.close
   $('#howCred').textContent = lang === 'ja' ? '音: Kenney / rubberduck / artisticdude / Of Far Different Nature / Almitory / Joseph Sardin / SpliceSound ほか（CC0）' : 'Sound: Kenney / rubberduck / artisticdude / Of Far Different Nature / Almitory / Joseph Sardin / SpliceSound and others (CC0)'

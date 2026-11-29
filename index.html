@@ -26,7 +26,7 @@
 html{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:100%;background:var(--sky)}
 body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;font-family:var(--ui);color:var(--ink);overflow:hidden;height:100svh;background:var(--sky)}
 button{font-family:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
-.view{position:fixed;inset:0;height:100svh;overflow:hidden;z-index:2}
+.view{position:fixed;inset:0;overflow:hidden;z-index:2}
 .wrap{position:relative;height:100%;max-width:520px;margin:0 auto}
 
 /* ロード画面: 揺れるブランコ */
@@ -130,6 +130,11 @@ button{font-family:inherit;color:inherit;border:0;background:none;cursor:pointer
 .ovl small{display:block;margin-top:12px;font-size:11px;line-height:1.5;color:var(--soft)}
 .ovl .close{display:block;margin:12px auto 0;min-height:44px;padding:0 26px;font-size:16px;font-weight:900;border:2.5px solid var(--ink);border-radius:8px;background:#fff}
 @media (max-height:700px){#tH{font-size:min(14vw,58px,8.6svh)}#bStart{height:52px;margin-top:18px}.tLinks{margin-top:4px}#vPlay,#pads{--padH:96px}.pad svg{width:38px;height:38px}#hN{font-size:26px}#hTape .case{width:50px;height:50px}#hTape .case::after{left:10px;top:10px;width:24px;height:24px}#hTape .tape{height:34px}.ovl ol{font-size:14px;gap:6px}#bAgain{height:48px}}
+.startRow{display:flex;gap:10px;align-items:center;width:100%}
+.startRow>#bStart{flex:1;min-width:0;width:auto}
+#bHow{flex:0 0 56px;width:56px;height:56px;min-height:0;padding:0;border-radius:50%;display:flex;align-items:center;justify-content:center;border:2px solid currentColor;background:rgba(255,255,255,.14);color:#fff;cursor:pointer}
+#bHow svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+@media (max-height:720px){#bHow{flex-basis:50px;width:50px;height:50px}}
 </style>
 </head>
 <body>
@@ -142,8 +147,8 @@ button{font-family:inherit;color:inherit;border:0;background:none;cursor:pointer
     <div id="tFill"></div>
     <div id="tBot">
       <p id="tBest"></p>
-      <button id="bStart"></button>
-      <div class="tLinks"><button id="bHow"></button><button id="bLang"></button><button id="bMute" aria-label="sound"><svg class="ico" viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path class="wave" d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/><path class="x" d="M16 9.5l5 5M21 9.5l-5 5" style="display:none"/></svg></button></div>
+      <div class="startRow"><button id="bStart"></button><button id="bHow" aria-label="遊び方"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7M12 17h.01"/></svg></button></div>
+      <div class="tLinks"><button id="bLang"></button><button id="bMute" aria-label="sound"><svg class="ico" viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path class="wave" d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/><path class="x" d="M16 9.5l5 5M21 9.5l-5 5" style="display:none"/></svg></button></div>
     </div>
   </div>
 </main>
@@ -204,7 +209,7 @@ button{font-family:inherit;color:inherit;border:0;background:none;cursor:pointer
 <script src="phys.js?v=2"></script>
 <script src="bots.js?v=2"></script>
 <script src="data.js?v=3"></script>
-<script src="game.js?v=4"></script>
+<script src="game.js?v=5"></script>
 <script src="support.js?v=2" data-ja="ブランコの点検代" data-en="a swing inspection"></script>
 </body>
 </html>
