@@ -785,7 +785,7 @@ function applyLang() {
   document.documentElement.lang = lang
   $('#tH').innerHTML = `<span>${t.title[0]}</span><span class="b">${t.title[1]}</span>`
   $('#tSub').textContent = t.sub; $('#bStart').textContent = t.start; $('#bHow').textContent = t.how; $('#bLang').textContent = t.lang
-  $('#loadTxt').textContent = t.loading; $('#bAgain').textContent = t.again; $('#bSave').textContent = t.save; $('#bPost').textContent = t.post
+  $('#loadTxt').textContent = t.loading; $('#bAgain').textContent = t.again; $('#bPost').setAttribute('aria-label', t.post)
   $('#howH').textContent = t.howH; $('#howBody').innerHTML = t.howList.map(s => `<li>${s}</li>`).join(''); $('#howClose').textContent = t.close
   $('#howCred').textContent = lang === 'ja' ? '音: Kenney / rubberduck / artisticdude / Of Far Different Nature / Almitory / Joseph Sardin / SpliceSound ほか（CC0）' : 'Sound: Kenney / rubberduck / artisticdude / Of Far Different Nature / Almitory / Joseph Sardin / SpliceSound and others (CC0)'
   $('#pLT').textContent = t.bL; $('#pRT').textContent = t.bR
@@ -920,16 +920,6 @@ function showEnd() {
   window.TM && TM.end(Math.round(h * 10) / 10, h >= 10)
   applyLang()
 }
-on('#bSave', async () => {
-  window.TM && TM.share('save')
-  const el = $('#res')
-  el.toBlob(async blob => {
-    if (!blob) return
-    const file = new File([blob], 'sky-swing.png', { type: 'image/png' })
-    if (navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file] }); return } catch (e) { if (e && e.name === 'AbortError') return } }
-    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'sky-swing.png'; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove() }, 1000)
-  }, 'image/png')
-})
 on('#bPost', () => {
   window.TM && TM.share('x')
   const r = G.result || { best: 0, rank: '' }
