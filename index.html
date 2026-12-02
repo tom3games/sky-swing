@@ -17,7 +17,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#8fcbef">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Yusei+Magic&family=Zen+Kaku+Gothic+New:wght@500;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Gaegu:wght@400;700&family=Gothic+A1:wght@500;900&family=Yusei+Magic&family=Zen+Kaku+Gothic+New:wght@500;900&display=swap" rel="stylesheet">
 <style>
 [hidden]{display:none!important}
 :root{--ink:#1f2433;--paper:#f7f3e8;--sky:#8fcbef;--tape:#f2c230;--red:#d8452c;--grass:#6fae55;--soft:#5d6170;
@@ -135,6 +135,18 @@ button{font-family:inherit;color:inherit;border:0;background:none;cursor:pointer
 #bHow{flex:0 0 56px;width:56px;height:56px;min-height:0;padding:0;border-radius:50%;display:flex;align-items:center;justify-content:center;border:2px solid currentColor;background:rgba(255,255,255,.14);color:#fff;cursor:pointer}
 #bHow svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 @media (max-height:720px){#bHow{flex-basis:50px;width:50px;height:50px}}
+/* 言語は押すと3つから選ぶ（2026-12-02 本人「3つから選べる形に」）。ボタンには地球と今の言語と ▾ */
+#bLang:not([hidden]){display:inline-flex!important;align-items:center;justify-content:center;white-space:nowrap;width:auto!important;min-width:44px;padding-left:8px!important;padding-right:8px!important}
+#bLang::after{content:'';display:inline-block;margin-left:5px;border:4px solid transparent;border-top:5px solid currentColor;border-bottom:0;opacity:.8;vertical-align:middle}
+#langMenu{position:fixed;top:56px;right:8px;z-index:9999;display:flex;flex-direction:column;min-width:132px;background:rgba(16,16,18,.96);border:1px solid rgba(255,255,255,.25);border-radius:10px;overflow:hidden;box-shadow:0 8px 24px rgba(0,0,0,.5)}
+#langMenu[hidden]{display:none!important}
+#langMenu button{height:44px;margin:0;padding:0 16px;text-align:left;font-weight:700;font-size:15px;line-height:1;color:#f4f4f2;background:none;border:0;border-radius:0;box-shadow:none;font-family:'Zen Kaku Gothic New','Gothic A1','Hiragino Sans','Apple SD Gothic Neo',sans-serif;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#langMenu button+button{border-top:1px solid rgba(255,255,255,.12)}
+#langMenu button[aria-checked="true"]{background:rgba(255,255,255,.14)}
+#langMenu button[aria-checked="true"]::before{content:'';display:inline-block;width:6px;height:6px;margin:0 10px 2px -6px;border-radius:50%;background:currentColor}
+/* 韓国語: 日本語のフォントにハングルが無いので、韓国語のフォントを先に（2026-12-02） */
+:root:lang(ko){--ui:"Gothic A1","Apple SD Gothic Neo","Malgun Gothic",sans-serif;--hand:"Gaegu","Gothic A1",sans-serif}
+:lang(ko) body{word-break:keep-all}
 </style>
 </head>
 <body>
@@ -148,7 +160,7 @@ button{font-family:inherit;color:inherit;border:0;background:none;cursor:pointer
     <div id="tBot">
       <p id="tBest"></p>
       <div class="startRow"><button id="bStart"></button><button id="bHow" aria-label="遊び方"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7M12 17h.01"/></svg></button></div>
-      <div class="tLinks"><button id="bLang"></button><button id="bMute" aria-label="sound"><svg class="ico" viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path class="wave" d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/><path class="x" d="M16 9.5l5 5M21 9.5l-5 5" style="display:none"/></svg></button></div>
+      <div class="tLinks"><button id="bLang" aria-label="Language" aria-haspopup="true" aria-expanded="false"></button><button id="bMute" aria-label="sound"><svg class="ico" viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path class="wave" d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/><path class="x" d="M16 9.5l5 5M21 9.5l-5 5" style="display:none"/></svg></button></div>
     </div>
   </div>
 </main>
@@ -179,6 +191,7 @@ button{font-family:inherit;color:inherit;border:0;background:none;cursor:pointer
 
 <div class="ovl" id="how" hidden><div class="in"><h3 id="howH"></h3><ol id="howBody"></ol><small id="howCred"></small><button class="close" id="howClose"></button></div></div>
 
+<div id="langMenu" role="menu" hidden><button type="button" role="menuitemradio" data-l="ja">日本語</button><button type="button" role="menuitemradio" data-l="en">English</button><button type="button" role="menuitemradio" data-l="ko">한국어</button></div>
 <script>
 (function(){
   var opt={passive:false};
@@ -208,8 +221,9 @@ button{font-family:inherit;color:inherit;border:0;background:none;cursor:pointer
 <script src="sfx.js?v=1"></script>
 <script src="phys.js?v=2"></script>
 <script src="bots.js?v=2"></script>
-<script src="data.js?v=3"></script>
-<script src="game.js?v=5"></script>
-<script src="support.js?v=2" data-ja="ブランコの点検代" data-en="a swing inspection"></script>
+<script src="data.js?v=6"></script>
+<script src="ko.js?v=6"></script>
+<script src="game.js?v=6"></script>
+<script src="support.js?v=6" data-ja="ブランコの点検代" data-en="a swing inspection" data-ko="그네 점검비"></script>
 </body>
 </html>

@@ -6,9 +6,23 @@ window.__jsUp = true
 const D = SS_DATA, PH = SS_PHYS, P = PH.P, DT = PH.DT
 const $ = s => document.querySelector(s)
 const on = (s, f) => $(s).addEventListener('click', f)
-const isJa = () => (navigator.language || 'ja').toLowerCase().startsWith('ja')
+// 言語: ?lang=ko などで固定して開ける。無ければ保存値、無ければ端末の言語（2026-12-02 韓国語版）
+const LANGS = ['ja', 'en', 'ko'], LANG_LABEL = { ja: 'JA', en: 'EN', ko: '한국' }
+const devLang = () => (n => n.startsWith('ja') ? 'ja' : n.startsWith('ko') ? 'ko' : 'en')((navigator.language || 'ja').toLowerCase())
 let lang = 'ja'
-try { lang = localStorage.getItem('ss_lang') || (isJa() ? 'ja' : 'en') } catch (e) { lang = isJa() ? 'ja' : 'en' }
+try { const q = (new URLSearchParams(location.search).get('lang') || '').slice(0, 2), s = localStorage.getItem('ss_lang'); lang = LANGS.includes(q) ? q : LANGS.includes(s) ? s : devLang() } catch (e) { lang = devLang() }
+const S3 = (ja, en, ko) => lang === 'ja' ? ja : lang === 'ko' ? ko : en
+// 言語: ボタンで3つの一覧を開いて選ぶ。外を押すと閉じ、その1回は下に通さない（2026-12-02）
+const LANG_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true" style="width:16px;height:16px;margin-right:4px;fill:none;stroke:currentColor;stroke-width:2;flex:none;vertical-align:middle"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18"/></svg>'
+function langMenu(open) { const m = document.getElementById('langMenu'), b = document.getElementById('bLang'); m.hidden = !open; b.setAttribute('aria-expanded', String(open)); if (!open) return; const r = b.getBoundingClientRect(), mh = m.offsetHeight, mw = m.offsetWidth; let top = r.bottom + 6; if (top + mh > innerHeight - 4) top = Math.max(4, r.top - mh - 6); m.style.top = Math.round(top) + 'px'; if (r.right - mw < 4) { m.style.left = Math.round(Math.max(4, r.left)) + 'px'; m.style.right = 'auto' } else { m.style.right = Math.max(4, Math.round(innerWidth - r.right)) + 'px'; m.style.left = 'auto' } }
+function langButton() { document.getElementById('bLang').innerHTML = LANG_ICON + LANG_LABEL[lang]; document.querySelectorAll('#langMenu [data-l]').forEach(b => b.setAttribute('aria-checked', String(b.dataset.l === lang))) }
+function bindLangMenu(pick) {
+  document.getElementById('bLang').addEventListener('click', e => { e.stopPropagation(); langMenu(document.getElementById('langMenu').hidden) })
+  document.querySelectorAll('#langMenu [data-l]').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); langMenu(false); pick(b.dataset.l) }))
+  const shut = e => { const m = document.getElementById('langMenu'); if (m.hidden || e.target.closest('#langMenu,#bLang')) return; if (e.type === 'click') langMenu(false); e.preventDefault(); e.stopPropagation() }
+  for (const ev of ['pointerdown', 'mousedown', 'touchstart', 'click']) document.addEventListener(ev, shut, { capture: true, passive: false })
+}
+
 const T = () => D.TXT[lang]
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v
 const lerp = (a, b, k) => a + (b - a) * k
@@ -784,10 +798,11 @@ function applyLang() {
   const t = T()
   document.documentElement.lang = lang
   $('#tH').innerHTML = `<span>${t.title[0]}</span><span class="b">${t.title[1]}</span>`
-  $('#tSub').textContent = t.sub; $('#bStart').textContent = t.start; $('#bHow').setAttribute('aria-label', t.how); $('#bLang').textContent = t.lang
+  $('#tSub').textContent = t.sub; $('#bStart').textContent = t.start; $('#bHow').setAttribute('aria-label', t.how); langButton()
+  if (lang === 'ko' && document.fonts && document.fonts.load) ['900 30px "Gothic A1"', '30px "Black Han Sans"'].forEach(f => document.fonts.load(f, '가').then(() => { if (G.scene === 'end') drawRes() }).catch(() => {}))
   $('#loadTxt').textContent = t.loading; $('#bAgain').textContent = t.again; $('#bPost').setAttribute('aria-label', t.post)
   $('#howH').textContent = t.howH; $('#howBody').innerHTML = t.howList.map(s => `<li>${s}</li>`).join(''); $('#howClose').textContent = t.close
-  $('#howCred').textContent = lang === 'ja' ? '音: Kenney / rubberduck / artisticdude / Of Far Different Nature / Almitory / Joseph Sardin / SpliceSound ほか（CC0）' : 'Sound: Kenney / rubberduck / artisticdude / Of Far Different Nature / Almitory / Joseph Sardin / SpliceSound and others (CC0)'
+  $('#howCred').textContent = lang === 'ko' ? '소리: Kenney / rubberduck / artisticdude / Of Far Different Nature / Almitory / Joseph Sardin / SpliceSound 외 (CC0)' : lang === 'ja' ? '音: Kenney / rubberduck / artisticdude / Of Far Different Nature / Almitory / Joseph Sardin / SpliceSound ほか（CC0）' : 'Sound: Kenney / rubberduck / artisticdude / Of Far Different Nature / Almitory / Joseph Sardin / SpliceSound and others (CC0)'
   $('#pLT').textContent = t.bL; $('#pRT').textContent = t.bR
   const fine = fineP(); for (const k of document.querySelectorAll('.pad .k')) k.hidden = !fine
   const b = readBest()
@@ -798,7 +813,7 @@ function applyLang() {
 function setMuteIcons() { for (const s of ['#bMute', '#bMute2']) { const el = $(s); el.querySelector('.wave').style.display = muted ? 'none' : ''; el.querySelector('.x').style.display = muted ? '' : 'none' } }
 function toggleMute() { muted = !muted; Snd.setMute(muted); try { localStorage.setItem('ss_mute', muted ? '1' : '0') } catch (e) {} setMuteIcons() }
 on('#bMute', () => { Snd.init(); toggleMute() }); on('#bMute2', () => { Snd.init(); toggleMute() })
-on('#bLang', () => { lang = lang === 'ja' ? 'en' : 'ja'; try { localStorage.setItem('ss_lang', lang) } catch (e) {} applyLang() })
+bindLangMenu(l => { lang = l; try { localStorage.setItem('ss_lang', lang) } catch (e) {} applyLang() })
 on('#bHow', () => { sfx('click', { vol: 0.5 }); $('#how').hidden = false })
 on('#howClose', () => { $('#how').hidden = true })
 $('#how').addEventListener('click', e => { if (e.target.id === 'how') $('#how').hidden = true })
@@ -830,7 +845,7 @@ function worstFall() {
 }
 function drawCard(c, Wc, Hc) {
   const t = T(), cd = t.card, h = w.best, rk = rankOf(h)
-  const F = (wt, px, hand) => hand ? `${px}px "Yusei Magic","Zen Kaku Gothic New",sans-serif` : `${wt} ${px}px "Zen Kaku Gothic New","Hiragino Sans",sans-serif`
+  const F = (wt, px, hand) => hand ? `${px}px "Yusei Magic","Gaegu","Zen Kaku Gothic New",sans-serif` : `${wt} ${px}px "Zen Kaku Gothic New","Gothic A1","Hiragino Sans","Apple SD Gothic Neo",sans-serif`
   c.setTransform(1, 0, 0, 1, 0, 0)
   // 掲示板（緑の板と木の枠）
   c.fillStyle = '#7a5434'; c.fillRect(0, 0, Wc, Hc)
@@ -865,7 +880,7 @@ function drawCard(c, Wc, Hc) {
   const wf = worstFall()
   c.font = F(900, 30); c.fillStyle = '#5d6170'; c.fillText(cd.fall, L, y)
   c.fillStyle = INK; c.font = F(900, 46)
-  const fallTxt = w.why === 'closing' && !wf ? cd.closed : wf ? `${D.FALLS[wf.pose][lang]}（${wf.h.toFixed(0)}m）` : cd.none
+  const fallTxt = w.why === 'closing' && !wf ? cd.closed : wf ? lang === 'ja' ? `${D.FALLS[wf.pose][lang]}（${wf.h.toFixed(0)}m）` : `${D.FALLS[wf.pose][lang]} (${wf.h.toFixed(0)}m)` : cd.none
   wrapT(c, fallTxt, pw - 120).forEach((l, i) => c.fillText(l, L, y + 58 + i * 54))
   y += 150
   c.font = F(900, 34); c.fillText(cd.swings(w.bestIdx), L, y)
@@ -873,8 +888,8 @@ function drawCard(c, Wc, Hc) {
   // ハンコ
   c.save(); c.translate(pw / 2 - 170, ph / 2 - 150); c.rotate(-0.18)
   c.strokeStyle = 'rgba(200,50,60,.85)'; c.lineWidth = 8; c.beginPath(); c.arc(0, 0, 92, 0, 7); c.stroke(); c.beginPath(); c.arc(0, 0, 78, 0, 7); c.lineWidth = 3; c.stroke()
-  c.fillStyle = 'rgba(200,50,60,.9)'; c.textAlign = 'center'; c.font = F(900, lang === 'ja' ? 26 : 17)
-  const off = cd.office; if (lang === 'ja') { c.fillText(off.slice(0, 4), 0, -6); c.fillText(off.slice(4), 0, 28) } else { c.fillText('Park Mgmt', 0, -4); c.fillText('Office', 0, 22) }
+  c.fillStyle = 'rgba(200,50,60,.9)'; c.textAlign = 'center'; c.font = F(900, S3(26, 17, 24))
+  const off = cd.office; if (lang === 'ja') { c.fillText(off.slice(0, 4), 0, -6); c.fillText(off.slice(4), 0, 28) } else if (lang === 'ko') { c.fillText('공원 관리', 0, -6); c.fillText('사무소', 0, 26) } else { c.fillText('Park Mgmt', 0, -4); c.fillText('Office', 0, 22) }
   c.restore()
   c.textAlign = 'left'; c.fillStyle = '#5d6170'; c.font = F(900, 26); c.fillText('tom3games.com', L, ph / 2 - 50)
   c.restore()
