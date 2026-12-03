@@ -1,5 +1,5 @@
 // 遊ばれ方の計測。素の script で読み、ゲーム側は window.TM があるときだけ呼ぶ（読めなくてもゲームは動く）
-// 使い方: <script src="tm.js?v=1" data-game="slug"></script> / TM.start() / TM.end(点数, クリアしたか) / TM.share('x'|'save') / TM.support()
+// 使い方: <script src="tm.js?v=8" data-game="slug"></script> / TM.start() / TM.end(点数, クリアしたか) / TM.share('x'|'save') / TM.support()
 // 本番ドメインで ID があるときだけ送る。ローカルと自動テストは window.__tmLog に積むだけ
 (function () {
   var ID = ''
